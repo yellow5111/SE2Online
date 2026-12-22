@@ -22,6 +22,10 @@ internal static class KeenCoop
 	/// <summary>The hosted co-op world's game join code (main thread writes, the sessions list reads); null until the game made one.</summary>
 	internal static volatile string? HostJoinCode;
 
+	/// <summary>Drops a client-side stub from the out-of-process transport's id mapping (KeenGuards prunes orphan bundle children).</summary>
+	internal static void RemoveClientMapping(Keen.VRage.DCS.Components.Entity? session, Keen.VRage.DCS.Components.Entity stub)
+		=> session?.TryGet<Keen.VRage.Multiplayer.Transport.OutOfProcess.Client.OutOfProcessClientPeerTransportSessionComponent>()?.RemoveMapping(stub);
+
 	/// <summary>The game service's invite dialog for this world's game session (the invite carries the world's lobby).</summary>
 	internal static bool OpenInviteDialog(Keen.VRage.Core.Game.Systems.Session client)
 	{

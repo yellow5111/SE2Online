@@ -1418,11 +1418,11 @@ internal static class KeenGuards
 
 	private static void UnpairPrunedClientStub(
 		Keen.VRage.Multiplayer.Replications.InProcess.LegacyClientSessionComponent clientComp,
-		Keen.VRage.Multiplayer.Transport.OutOfProcess.Client.OutOfProcessClientPeerTransportSessionComponent oopClient,
+		Entity oopSession,
 		Entity stub)
 	{
 		if (stub == null) return;
-		oopClient?.RemoveMapping(stub);
+		KeenCoop.RemoveClientMapping(oopSession, stub);
 		if (clientComp?._context?.ReplayContext is { } replay && replay.HasPairingLocal(stub))
 			clientComp._pairingsToRemove.Add(stub);
 	}
@@ -1444,9 +1444,7 @@ internal static class KeenGuards
 		}
 		if (orphans == null) return;
 
-		var oopClient = __instance?.Entity != null && !EntityAllocator.IsStub(__instance.Entity)
-			? __instance.Entity.TryGet<Keen.VRage.Multiplayer.Transport.OutOfProcess.Client.OutOfProcessClientPeerTransportSessionComponent>()
-			: null;
+		var oopSession = __instance?.Entity != null && !EntityAllocator.IsStub(__instance.Entity) ? __instance.Entity : null;
 		var bundle = initialPayload.EntityBundle;
 		System.Collections.Generic.List<Keen.VRage.DCS.ObjectBuilders.EntityObjectBuilder> subtree = null;
 		int pruned = 0;
@@ -1472,7 +1470,7 @@ internal static class KeenGuards
 						initialPayload.EntityData?.Remove(paired);
 						initialPayload.EntityRefs?.Remove(paired);
 						parents.Remove(paired);
-						UnpairPrunedClientStub(__instance, oopClient, paired);
+						UnpairPrunedClientStub(__instance, oopSession, paired);
 					}
 				}
 			}
@@ -1484,7 +1482,7 @@ internal static class KeenGuards
 			initialPayload.EntitiesInBatch?.Remove(orphan);
 			initialPayload.EntityData?.Remove(orphan);
 			initialPayload.EntityRefs?.Remove(orphan);
-			UnpairPrunedClientStub(__instance, oopClient, orphan);
+			UnpairPrunedClientStub(__instance, oopSession, orphan);
 		}
 
 		if (bundle != null && bundle.Roots == 0 && bundle.Entities.Count > 0)
@@ -1497,7 +1495,7 @@ internal static class KeenGuards
 				initialPayload.EntityData?.Remove(extra);
 				initialPayload.EntityRefs?.Remove(extra);
 				parents.Remove(extra);
-				UnpairPrunedClientStub(__instance, oopClient, extra);
+				UnpairPrunedClientStub(__instance, oopSession, extra);
 			}
 			bundle.Clear();
 		}
